@@ -7,7 +7,7 @@
 - STEP 2 の [tool call]： glossary_search_glossary({'query': '3レベル'})
 - STEP 3 の [tool call]：fetch_fetch({'url': 'https://modelcontextprotocol.io/'})
 - STEP 4 の [tool call]：aws_aws___search_documentation({'search_phrase': 'Using versioning in S3 buckets overview', 'topics': ['general']})
-- 気づき・疑問：
+- 気づき・疑問：ステップごとにtool callの呼び出し回数と内容が変わる
 
 ## 宿題
 
