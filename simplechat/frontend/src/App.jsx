@@ -109,7 +109,7 @@ function ChatInterface({ signOut, user }) {
   return (
     <div className="App">
       <header className="App-header">
-        <h1>Bedrock LLM チャットボット</h1>
+        <h1>AI Learning Assistant</h1>
         <div className="header-buttons">
           <button className="clear-button" onClick={clearConversation}>
             会話をクリア
@@ -124,8 +124,8 @@ function ChatInterface({ signOut, user }) {
         <div className="messages-container">
           {messages.length === 0 ? (
             <div className="welcome-message">
-              <h2>Bedrock Chatbot へようこそ！</h2>
-              <p>何でも質問してください。</p>
+              <h2>今日は何を学習しますか？</h2>
+              <p>AI・プログラミング・数学の学習をサポートします</p>
             </div>
           ) : (
             messages.map((msg, index) => (
@@ -162,7 +162,7 @@ function ChatInterface({ signOut, user }) {
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="メッセージを入力..."
+            placeholder="学習したい内容を入力してください..."
             disabled={loading}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
@@ -178,7 +178,7 @@ function ChatInterface({ signOut, user }) {
       </main>
       
       <footer>
-        <p>Powered by Amazon Bedrock</p>
+        <p>AI Learning Assistant | Powered by Amazon Bedrock</p>
       </footer>
     </div>
   );

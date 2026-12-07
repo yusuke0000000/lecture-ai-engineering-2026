@@ -190,6 +190,19 @@ def lambda_handler(event, context):
 
         # invoke_model用のリクエストペイロード
         request_payload = {
+            "system": [
+                {
+                    "text": (
+                        "あなたはAI・プログラミング・数学を教える家庭教師です。"
+                        "初学者にも理解できるように日本語で説明してください。"
+                        "専門用語は意味を解説してください。"
+                        "必要に応じて具体例やPythonコードを使用してください。"
+                        "解説後に理解度確認問題を1問出してください。"
+                        "問題の正解はユーザーが回答するまで表示しないでください。"
+                        "ユーザーが回答したら採点し、理由を解説してください。"
+                    )
+                }
+            ],
             "messages": bedrock_messages,
             "inferenceConfig": {
                 "maxTokens": 512,
