@@ -3,17 +3,43 @@ import os
 import json
 import urllib.request
 import urllib.error
+import boto3
 
 MODEL_ID = "gemini-3.6-flash"
+
+def get_api_key():
+
+    # ① 環境変数からAPIキーを取得
+    api_key = os.environ.get("GEMINI_API_KEY")
+
+    if api_key:
+        return api_key
+
+    # ② Parameter Storeの接続先を設定
+    ssm = boto3.client(
+        "ssm",
+        region_name="us-east-1"
+    )
+
+    # ③ パラメータ名を取得
+    parameter_name = os.environ.get(
+        "GEMINI_API_KEY_PARAMETER_NAME",
+        "/simplechat/gemini-api-key"
+    )
+
+    # ④ Parameter StoreからAPIキーを取得
+    response = ssm.get_parameter(
+        Name=parameter_name,
+        WithDecryption=True
+    )
+
+    # ⑤ APIキーを返す
+    return response["Parameter"]["Value"]
 
 
 def ask_gemini(message):
 
-    # ① APIキーの取得
-    api_key = os.environ.get("GEMINI_API_KEY")
-
-    if not api_key:
-        raise ValueError("GEMINI_API_KEY is not set")
+    api_key = get_api_key()
 
     # ② APIの接続先
     url = (

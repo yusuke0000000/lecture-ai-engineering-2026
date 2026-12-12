@@ -95,15 +95,25 @@
 
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 - 接続先と、使ったモデル：,gemini-3.6-flash
-- API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
+- API の仕様（認証・リクエストとレスポンスの形）：認証にはAPIキーを使用し、HTTPヘッダーのx-goog-api-keyに設定した。HTTP POSTメソッドを使用し、質問をcontents → parts → textの構造を持つJSON形式で送信した。レスポンスもJSON形式で受け取り、candidates[0]["content"]["parts"][0]["text"]から回答を抽出した。
+- API キーの渡し方：AWS Systems Manager Parameter StoreにAPIキーをSecureString形式で暗号化して保存した。TerraformでLambdaの実行ロールにssm:GetParameterのアクセス権限を付与し、Pythonのboto3を使用してAPIキーを取得・復号した。取得したAPIキーをHTTPヘッダーのx-goog-api-keyに設定してGemini APIに送信した。APIキーをソースコードやGitHubに直接記述しないことで、漏洩リスクを低減した。
 - 観測した失敗と、その原因・修正の根拠：
 リクエストボディのcontentsをmessagesに変更し、意図的にエラーを発生させた。
 HTTP 400 Bad Requestが返されたため、try-exceptを実装し、エラーの詳細を取得した。
 Gemini APIの仕様に存在しないmessagesというフィールドを指定していたことが原因だった。messagesをcontentsに修正した。
 エラーメッセージ：
 Invalid JSON payload received. Unknown name "messages": Cannot find field.
-- 動作の結果（Lambda のログなど）：
+- 動作の結果（Lambda のログなど）：  --region us-east-1 \
+  --since 30m
+2026-12-12T05:21:20.589000+00:00 2026/12/12/[$LATEST]32996d620eef4e42b19a9e9b622256e1 INIT_START Runtime Version: python:3.14.mainline.v118     Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:eaebdc1115476ede1dce9876df554dcaaae527c20c43bd19bfeaa754e9eafb4d
+2026-12-12T05:21:20.875000+00:00 2026/12/12/[$LATEST]32996d620eef4e42b19a9e9b622256e1 START RequestId: 1f506493-a8c4-4726-a08e-28d234909b56 Version: $LATEST
+2026-12-12T05:21:22.546000+00:00 2026/12/12/[$LATEST]32996d620eef4e42b19a9e9b622256e1 Initialized Bedrock client in region: us-east-1
+2026-12-12T05:21:26.769000+00:00 2026/12/12/[$LATEST]32996d620eef4e42b19a9e9b622256e1 END RequestId: 1f506493-a8c4-4726-a08e-28d234909b56
+2026-12-12T05:21:26.769000+00:00 2026/12/12/[$LATEST]32996d620eef4e42b19a9e9b622256e1 REPORT RequestId: 1f506493-a8c4-4726-a08e-28d234909b56    Duration: 5893.06 ms       Billed Duration: 6176 ms        Memory Size: 128 MB     Max Memory Used: 95 MB  Init Duration: 282.17 ms
+2026-12-12T05:21:50.650000+00:00 2026/12/12/[$LATEST]32996d620eef4e42b19a9e9b622256e1 START RequestId: d60b5fe1-80e2-43e1-bc47-df79c19c834c Version: $LATEST
+2026-12-12T05:22:02.184000+00:00 2026/12/12/[$LATEST]32996d620eef4e42b19a9e9b622256e1 END RequestId: d60b5fe1-80e2-43e1-bc47-df79c19c834c
+2026-12-12T05:22:02.184000+00:00 2026/12/12/[$LATEST]32996d620eef4e42b19a9e9b622256e1 REPORT RequestId: d60b5fe1-80e2-43e1-bc47-df79c19c834c    Duration: 11533.31 ms      Billed Duration: 11534 ms       Memory Size: 128 MB     Max Memory Used: 96 MB
+(aie2026-exercises) @yus
 - 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
 
 ### 発展2 の記録
@@ -128,6 +138,6 @@ Invalid JSON payload received. Unknown name "messages": Cannot find field.
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：後で行う（予定の時期： 発展演習後(1週間後の予定)）
-- `terraform destroy` の最後の行：
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+- 片付けの状況：後で行う（予定の時期： 発展演習後(1週間後の予定)）→ 12/13完了
+- `terraform destroy` の最後の行：Apply complete! Resources: 0 added, 0 changed, 37 destroyed.
+- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：simplechat-tfstate-539912915665-us-east-1

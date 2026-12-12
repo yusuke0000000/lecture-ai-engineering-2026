@@ -54,6 +54,22 @@ resource "aws_iam_role_policy" "chat_lambda_bedrock" {
   policy = data.aws_iam_policy_document.chat_lambda_bedrock.json
 }
 
+# Gemini APIキーをParameter Storeから取得する権限
+data "aws_iam_policy_document" "chat_lambda_gemini" {
+  statement {
+    actions = ["ssm:GetParameter"]
+
+    resources = [
+      "arn:aws:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter${var.gemini_api_key_parameter_name}"
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "chat_lambda_gemini" {
+  name   = "gemini-api-key-access"
+  role   = aws_iam_role.chat_lambda.id
+  policy = data.aws_iam_policy_document.chat_lambda_gemini.json
+}
 # ロググループを Terraform で管理し、保持期間を設定する。
 # （Lambda 任せで自動作成させると、terraform destroy 後もログが残る）
 resource "aws_cloudwatch_log_group" "chat_lambda" {
@@ -83,8 +99,10 @@ resource "aws_lambda_function" "chat" {
 
   environment {
     variables = {
-      MODEL_ID                = var.model_id
-      SHARED_BEDROCK_ROLE_ARN = var.shared_bedrock_role_arn
+      MODEL_ID                      = var.model_id
+      SHARED_BEDROCK_ROLE_ARN       = var.shared_bedrock_role_arn
+      LLM_PROVIDER                  = var.llm_provider
+      GEMINI_API_KEY_PARAMETER_NAME = var.gemini_api_key_parameter_name
     }
   }
 
@@ -92,5 +110,6 @@ resource "aws_lambda_function" "chat" {
     aws_iam_role_policy_attachment.chat_lambda_basic,
     aws_iam_role_policy.chat_lambda_bedrock,
     aws_cloudwatch_log_group.chat_lambda,
+    aws_iam_role_policy.chat_lambda_gemini,
   ]
 }

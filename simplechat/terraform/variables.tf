@@ -71,3 +71,23 @@ variable "log_retention_days" {
   type        = number
   default     = 7
 }
+
+variable "gemini_api_key_parameter_name" {
+  description = "Gemini APIキーを保存したSSMパラメータ名"
+  type        = string
+  default     = "/simplechat/gemini-api-key"
+}
+
+variable "llm_provider" {
+  description = "使用するLLMの接続先"
+  type        = string
+  default     = "bedrock"
+
+  validation {
+    condition = contains(
+      ["bedrock", "gemini"],
+      var.llm_provider
+    )
+    error_message = "llm_provider must be bedrock or gemini."
+  }
+}

@@ -6,6 +6,7 @@ import re  # 正規表現モジュールをインポート
 from datetime import datetime, timedelta, timezone
 from botocore.config import Config
 from botocore.exceptions import ClientError
+from gemini_client import ask_gemini
 
 
 # Lambda コンテキストからリージョンを抽出する関数
@@ -22,6 +23,7 @@ bedrock_region = None
 
 # モデルID
 MODEL_ID = os.environ.get("MODEL_ID", "us.amazon.nova-lite-v1:0")
+LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "bedrock")
 
 # ------------------------------------------------------------
 # 共有の Bedrock への切り替え
@@ -160,6 +162,28 @@ def lambda_handler(event, context):
 
         # リクエストボディの解析
         message, conversation_history = parse_request(event)
+        # Gemini APIを使用する場合
+        if LLM_PROVIDER == "gemini":
+
+            assistant_response = ask_gemini(message)
+
+            messages = conversation_history.copy()
+
+            messages.append({
+                "role": "user",
+                "content": message
+            })
+
+            messages.append({
+                "role": "assistant",
+                "content": assistant_response
+            })
+
+            return make_response(200, {
+                "success": True,
+                "response": assistant_response,
+                "conversationHistory": messages
+            })
 
         print("Processing message:", message)
         print("Using model:", MODEL_ID)
